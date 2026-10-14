@@ -1,5 +1,7 @@
 import ftplib
 import tempfile
+import threading
+import uuid
 import pandas as pd
 from pathlib import Path
 from collections import Counter
@@ -14,6 +16,7 @@ FTP_BASE_PATH = "/dissemin/publicos/ESUSNOTIFICA/DADOS"
 # Dados consolidados ficam em FINAIS; os mais recentes, ainda em revisão, em PRELIM
 FTP_SUBFOLDERS = ["FINAIS", "PRELIM"]
 LOCAL_DIR = Path(tempfile.gettempdir()) / "esus_notifica"
+_DOWNLOAD_LOCK = threading.Lock()
 
 class FetchDataEsusUseCase:
     """
@@ -82,34 +85,41 @@ class FetchDataEsusUseCase:
         local_path = LOCAL_DIR / file_name
         LOCAL_DIR.mkdir(parents=True, exist_ok=True)
 
-        if local_path.exists():
-            print(f" -> Usando arquivo já baixado: {local_path}")
-            return local_path
-
-        ftp = ftplib.FTP(FTP_HOST, timeout=120)
-        try:
-            ftp.login()
-            ftp.voidcmd("TYPE I")  # SIZE só é aceito em modo binário
-            for subfolder in FTP_SUBFOLDERS:
-                remote_path = f"{FTP_BASE_PATH}/{subfolder}/{file_name}"
-                try:
-                    ftp.size(remote_path)
-                except ftplib.error_perm:
-                    continue
-
-                with open(local_path, "wb") as local_file:
-                    ftp.retrbinary(f"RETR {remote_path}", local_file.write)
-                print(f" -> Dados baixados de {subfolder}: {local_path}")
+        # Requisições simultâneas do mesmo arquivo: só uma baixa, as demais esperam e reaproveitam
+        with _DOWNLOAD_LOCK:
+            if local_path.exists():
+                print(f" -> Usando arquivo já baixado: {local_path}")
                 return local_path
-        finally:
-            ftp.quit()
+
+            # Baixa para um arquivo temporário e renomeia no fim, para nunca expor um .dbc incompleto
+            partial_path = local_path.with_suffix(".dbc.part")
+            ftp = ftplib.FTP(FTP_HOST, timeout=120)
+            try:
+                ftp.login()
+                ftp.voidcmd("TYPE I")  # SIZE só é aceito em modo binário
+                for subfolder in FTP_SUBFOLDERS:
+                    remote_path = f"{FTP_BASE_PATH}/{subfolder}/{file_name}"
+                    try:
+                        ftp.size(remote_path)
+                    except ftplib.error_perm:
+                        continue
+
+                    with open(partial_path, "wb") as local_file:
+                        ftp.retrbinary(f"RETR {remote_path}", local_file.write)
+                    partial_path.replace(local_path)
+                    print(f" -> Dados baixados de {subfolder}: {local_path}")
+                    return local_path
+            finally:
+                partial_path.unlink(missing_ok=True)
+                ftp.quit()
 
         print(f" -> Arquivo {file_name} não encontrado no FTP.")
         return None
 
     @staticmethod
     def _read_dbc(dbc_path: Path) -> pd.DataFrame:
-        dbf_path = dbc_path.with_suffix(".dbf")
+        # Nome único por leitura: requisições simultâneas não disputam o mesmo .dbf temporário
+        dbf_path = dbc_path.with_name(f"{dbc_path.stem}_{uuid.uuid4().hex}.dbf")
         dbc2dbf(str(dbc_path), str(dbf_path))
         try:
             df = pd.DataFrame(iter(DBF(str(dbf_path), encoding="iso-8859-1")))
