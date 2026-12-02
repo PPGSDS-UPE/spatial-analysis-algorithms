@@ -1,15 +1,24 @@
-import { getBlob } from './request';
+import { getBlob, getJson } from './request';
 import type {
-  BirthRateMapParams,
-  IncidenceMapParams,
-  MortalityMapParams,
-  RegionalLayersMapParams,
-} from '@/types/maps';
+  PrevalenceGeojsonResponse,
+  PrevalenceMapParams,
+  PrevalenceParams,
+} from '@/types/cases';
+import type { BirthRateMapParams, MortalityMapParams, RegionalLayersMapParams } from '@/types/maps';
 
 const segment = encodeURIComponent;
 
-export function getIncidenceMap({ state, ...params }: IncidenceMapParams) {
-  return getBlob(`/api/maps/${segment(state)}/incidence`, params);
+/** Mapa de prevalência (casos ou taxa por 100 mil hab.) em PNG, SINAN ou e-SUS. */
+export function getPrevalenceMap({ state, year, ...params }: PrevalenceMapParams) {
+  return getBlob(`/api/maps/${segment(state)}/${year}/prevalence`, params);
+}
+
+/** Mesmos dados do mapa de prevalência em GeoJSON, para o mapa interativo. */
+export function getPrevalenceGeojson({ state, year, ...params }: PrevalenceParams) {
+  return getJson<PrevalenceGeojsonResponse>(
+    `/api/maps/${segment(state)}/${year}/prevalence-geojson`,
+    params
+  );
 }
 
 export function getBirthRateMap({ state, year, group_code = 'DN', ...params }: BirthRateMapParams) {

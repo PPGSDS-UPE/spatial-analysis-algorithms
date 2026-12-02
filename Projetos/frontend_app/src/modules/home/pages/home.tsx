@@ -10,6 +10,7 @@ import { usePysusSystems } from '../hooks/usePysusSystems';
 
 const SYSTEM_ROUTES: Record<string, string> = {
   SINAN: '/sinan',
+  ESUS: '/esus',
   SIM: '/sim',
   SINASC: '/sinasc',
   CNES: '/cnes',

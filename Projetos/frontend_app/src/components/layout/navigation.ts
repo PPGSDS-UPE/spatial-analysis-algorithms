@@ -41,7 +41,13 @@ export const NAVIGATION: NavSection[] = [
         title: 'SINAN',
         href: '/sinan',
         icon: 'coronavirus',
-        description: 'Agravos de notificação: casos e taxa de incidência por município.',
+        description: 'Agravos de notificação: casos e prevalência por município.',
+      },
+      {
+        title: 'e-SUS Notifica',
+        href: '/esus',
+        icon: 'biotech',
+        description: 'Doença de Chagas crônica: casos e prevalência por município de residência.',
       },
       {
         title: 'SIM',

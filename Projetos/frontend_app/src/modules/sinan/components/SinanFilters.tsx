@@ -1,15 +1,15 @@
 'use client';
 
 import { Button, Icon, Typography } from '@uigovpe/components';
+import { CaseFilterFields } from '@/components/cases/CaseFilterFields';
 import { FilterPanel } from '@/components/explorer/FilterPanel';
 import { Combobox } from '@/components/fields/Combobox';
 import { MultiSelect } from '@/components/fields/MultiSelect';
 import { UfCombobox } from '@/components/fields/UfCombobox';
 import { getErrorMessage } from '@/lib/api/errors';
+import type { CaseFiltersState } from '@/lib/cases/filters';
 import type { SystemVariable } from '@/types/pysus';
 import { SINAN_YEARS } from '../constants';
-import type { AdvancedFiltersState } from '../utils/build-filters';
-import { AdvancedFilters } from './AdvancedFilters';
 
 type SinanFiltersProps = {
   diseases?: SystemVariable[];
@@ -21,10 +21,9 @@ type SinanFiltersProps = {
   onYearsChange: (value: number[]) => void;
   uf: string;
   onUfChange: (value: string) => void;
-  advanced: AdvancedFiltersState;
-  onAdvancedChange: (value: AdvancedFiltersState) => void;
+  caseFilters: CaseFiltersState;
+  onCaseFiltersChange: (value: CaseFiltersState) => void;
   activeFilters: number;
-  onClearAdvanced: () => void;
   submitting: boolean;
   onSubmit: () => void;
 };
@@ -39,10 +38,9 @@ export function SinanFilters({
   onYearsChange,
   uf,
   onUfChange,
-  advanced,
-  onAdvancedChange,
+  caseFilters,
+  onCaseFiltersChange,
   activeFilters,
-  onClearAdvanced,
   submitting,
   onSubmit,
 }: SinanFiltersProps) {
@@ -96,30 +94,19 @@ export function SinanFilters({
         value={years}
         onChange={(next) => onYearsChange([...next].sort((a, b) => a - b))}
         placeholder="Escolha os anos"
-        supportText="Com vários anos, a tabela e o mapa mostram o acumulado."
+        supportText="Com vários anos, a tabela mostra o acumulado. Gráficos de grupos e mapa usam um ano por vez."
         searchable
       />
 
-      <UfCombobox id="sinan-uf" value={uf} onChange={onUfChange} allowBrazil />
+      <UfCombobox id="sinan-uf" value={uf} onChange={onUfChange} />
 
-      <div className="stack">
-        <div className="row row--between">
-          <Typography variant="p" fontWeight="medium">
-            Filtros avançados
-            {activeFilters > 0 && ` (${activeFilters} ${activeFilters === 1 ? 'ativo' : 'ativos'})`}
-          </Typography>
-          {activeFilters > 0 && (
-            <Button
-              type="button"
-              label="Limpar"
-              icon={<Icon icon="filter_alt_off" />}
-              text
-              onClick={onClearAdvanced}
-            />
-          )}
-        </div>
-        <AdvancedFilters value={advanced} onChange={onAdvancedChange} years={years} />
-      </div>
+      <CaseFilterFields
+        idPrefix="sinan"
+        uf={uf}
+        value={caseFilters}
+        onChange={onCaseFiltersChange}
+        activeFilters={activeFilters}
+      />
     </FilterPanel>
   );
 }

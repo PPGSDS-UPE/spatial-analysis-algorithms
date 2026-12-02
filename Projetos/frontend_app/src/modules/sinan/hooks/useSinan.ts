@@ -2,7 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useOnDemandQuery } from '@/hooks/useOnDemandQuery';
-import { getIncidenceMap } from '@/lib/api/maps';
 import { getSinanData, getSinanVariables } from '@/lib/api/sinan';
 
 export function useSinanVariables() {
@@ -11,8 +10,4 @@ export function useSinanVariables() {
 
 export function useSinanData() {
   return useOnDemandQuery('sinan-data', getSinanData);
-}
-
-export function useIncidenceMap() {
-  return useOnDemandQuery('sinan-map', getIncidenceMap);
 }

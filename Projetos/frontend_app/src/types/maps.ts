@@ -1,7 +1,4 @@
-import type { SinanFilters } from './sinan';
-
 export type LegendPosition = 'right-top' | 'left-top' | 'right-bottom' | 'left-bottom';
-export type BrazilLevel = 'state' | 'municipality';
 
 export type MapStyleOptions = {
   epsg_code?: number;
@@ -9,16 +6,6 @@ export type MapStyleOptions = {
   cmap_name?: string;
   legend_position?: LegendPosition;
   legend_label?: string;
-};
-
-export type IncidenceMapParams = MapStyleOptions & {
-  state: string;
-  years: number[];
-  disease_code: string;
-  map_type: 'incidence' | 'total_cases';
-  denominator: number;
-  filters?: SinanFilters;
-  br_level?: BrazilLevel;
 };
 
 export type BirthRateMapParams = MapStyleOptions & {
