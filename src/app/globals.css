@@ -1,0 +1,788 @@
+/*
+ * Estilos locais: só composição, grid e responsividade.
+ * Cores, espaçamentos e tipografia vêm dos tokens de @uigovpe/styles.
+ */
+:root {
+  --app-govbar-height: 2rem;
+  --app-content-max-width: 96rem;
+  --app-dialog-width: 64rem;
+  --app-filters-width: 22rem;
+  --app-sidebar-width: 16rem;
+  /* Linha do topo do menu aberto: comporta o logo e centraliza o botão de recolher. */
+  --app-sidebar-header-height: 3rem;
+  /* Largura do menu recolhido no DS; usada só para alinhar a barra superior ao conteúdo. */
+  --app-sidebar-collapsed-width: 4.5rem;
+  /* Padding da área de conteúdo no desktop (o DS usa 2rem); a barra superior usa o mesmo valor. */
+  --app-page-padding: var(--spacing-40);
+  --default-font-family: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 20rem;
+  background: var(--color-background-default);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--color-background-default);
+  color: var(--color-text-default);
+  font-family: var(--default-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: var(--outline-width-thin) solid var(--color-outline-primary);
+  outline-offset: var(--spacing-2);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--spacing-8);
+  left: var(--spacing-8);
+  z-index: 1000;
+  padding: var(--spacing-8) var(--spacing-12);
+  border-radius: var(--outline-radius-default);
+  background: var(--color-surface-primary-default);
+  color: var(--color-text-bright);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* ---------- Shell (mesmo padrão do sistema de gestão de pessoas e máquinas) ---------- */
+
+/*
+ * A GovBar e as barras laterais do DS são `position: fixed` sem `top`; dentro de um wrapper
+ * `sticky` a posição estática delas acompanhava a rolagem em alguns navegadores e o cabeçalho
+ * "descia". O wrapper só reserva a altura e todas as barras ganham `top` explícito.
+ */
+.app-govbar {
+  position: relative;
+  z-index: 20;
+  min-height: var(--app-govbar-height);
+}
+
+.app-govbar .ui-govbar {
+  top: 0;
+  left: 0;
+}
+
+.admin-sidebar.admin-sidebar-backoffice,
+.admin-userbar.admin-userbar-backoffice {
+  top: var(--app-govbar-height);
+}
+
+/* A pílula do DS ocupa quase toda a altura da barra e parece desalinhada; o respiro fica simétrico. */
+.app-govbar__font-size {
+  padding-block: var(--spacing-2);
+}
+
+.app-page-content {
+  width: 100%;
+  max-width: var(--app-content-max-width);
+  margin-inline: auto;
+}
+
+.backoffice-app-layout {
+  min-height: calc(100vh - var(--app-govbar-height));
+}
+
+.backoffice-app-layout .main-layout-backoffice {
+  height: calc(100vh - var(--app-govbar-height));
+  padding-top: 0;
+}
+
+/* Superfícies brancas (`--surface-card`, do DS) sobre o fundo padrão, para separar menu, barra e cards. */
+.backoffice-app-layout .admin-sidebar,
+.backoffice-app-layout .admin-userbar,
+.backoffice-app-layout .p-card,
+.backoffice-app-layout .surface {
+  background: var(--surface-card);
+}
+
+/*
+ * Com o menu aberto, o logo sobe para a linha do botão de recolher (o DS o coloca numa área
+ * rolável abaixo dela) e começa na coluna dos itens. Recolhido, o DS desenha as iniciais.
+ */
+.backoffice-app-layout .admin-sidebar.admin-sidebar-expanded .admin-sidebar-sidebar-content {
+  position: relative;
+}
+
+/* Mesma altura aberto e recolhido, para os ícones não mudarem de linha ao recolher o menu. */
+.backoffice-app-layout .admin-sidebar .admin-sidebar-header {
+  min-height: var(--app-sidebar-header-height);
+}
+
+.backoffice-app-layout .admin-sidebar.admin-sidebar-expanded .backoffice-sidebar-logo {
+  position: absolute;
+  top: calc(var(--spacing-16) + var(--app-sidebar-header-height) / 2);
+  left: var(--spacing-16);
+  transform: translateY(-50%);
+  justify-content: flex-start;
+  margin: 0;
+}
+
+/* O recuo é o mesmo padding interno dos itens do menu, para o logo cair na coluna deles. */
+.backoffice-sidebar-logo .admin-sidebar-logo-box {
+  justify-content: flex-start;
+  padding-inline: var(--spacing-8) 0;
+  background: transparent;
+}
+
+/* Símbolo do sistema no menu recolhido, no lugar das iniciais que o DS desenharia. */
+.sidebar-symbol {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--spacing-8);
+}
+
+.sidebar-symbol img {
+  display: block;
+}
+
+/*
+ * Logo do Governo de PE: o texto do PNG é branco, então no menu claro ele fica numa faixa azul
+ * do DS (mesmo azul do menu escuro do template), abaixo da linha do botão de recolher.
+ */
+.sidebar-logo-pe .admin-sidebar-logo-box {
+  justify-content: flex-start;
+  padding: var(--spacing-8) var(--spacing-12);
+  border-radius: var(--outline-radius-default);
+  background: var(--color-surface-primary-strong);
+}
+
+/* O botão do usuário perde a borda em repouso; ela volta no hover, com o menu aberto e no foco. */
+.admin-userbar .backoffice-userbar-trigger {
+  border-color: transparent;
+}
+
+.admin-userbar .backoffice-userbar-trigger:is(:hover, [aria-expanded='true']) {
+  border-color: var(--color-outline-default);
+}
+
+.admin-userbar .backoffice-userbar-trigger:focus-visible {
+  border-color: var(--color-outline-default);
+  outline: var(--outline-width-thin) solid var(--color-outline-primary);
+  outline-offset: var(--outline-width-thin);
+}
+
+/*
+ * O menu do usuário segue os estados dos itens do menu lateral; o foco visível só aparece com o
+ * teclado em uso (`data-input-modality`), pois alguns navegadores tratam o clique como foco.
+ */
+.p-menu.p-menu-overlay.backoffice-userbar-menu {
+  background: var(--surface-card);
+  border-color: var(--color-outline-default);
+}
+
+.backoffice-userbar-menu
+  .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus
+  > .p-menuitem-content {
+  background: transparent;
+}
+
+.backoffice-userbar-menu
+  .p-menuitem:not(.p-highlight):not(.p-disabled)
+  > .p-menuitem-content:hover {
+  background: var(--color-surface-primary-softest);
+}
+
+.backoffice-userbar-menu .p-menu-list:focus-visible {
+  outline: none;
+}
+
+html[data-input-modality='keyboard']
+  .backoffice-userbar-menu
+  .p-menu-list:focus-visible
+  .p-menuitem:not(.p-highlight):not(.p-disabled).p-focus
+  > .p-menuitem-content {
+  box-shadow: inset 0 0 0 var(--outline-width-hairline) var(--color-outline-strong);
+  background: var(--color-surface-primary-softest);
+}
+
+/*
+ * O DS fixa o menu aberto em 21.75rem no menu e no recuo do conteúdo, sem token nem prop.
+ * Os dois usam a mesma largura do shell; recolhido (4.5rem) e mobile seguem o DS.
+ */
+.backoffice-app-layout .admin-sidebar.admin-sidebar-expanded:not(.admin-sidebar-breakpoint),
+.backoffice-app-layout .admin-sidebar.admin-sidebar-hovered:not(.admin-sidebar-breakpoint) {
+  width: var(--app-sidebar-width);
+  max-width: var(--app-sidebar-width);
+}
+
+.backoffice-app-layout .main-layout-backoffice.main-layout-expanded {
+  padding-left: var(--app-sidebar-width);
+}
+
+/* Com o menu aberto, o item recua 16px em relação ao grupo e usa o ícone vazado do DS. */
+.backoffice-app-layout .admin-sidebar .admin-sidebar-item.admin-sidebar-item-expanded {
+  padding-left: calc(var(--spacing-8) + var(--spacing-16));
+}
+
+.backoffice-app-layout .admin-sidebar .admin-sidebar-item-label-group .ui-icon {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 500,
+    'GRAD' 0,
+    'opsz' 20;
+}
+
+@media (min-width: 64rem) {
+  .backoffice-app-layout .page-content {
+    padding: var(--app-page-padding);
+  }
+}
+
+/* Com a mesma conta do DS (menu + padding da página), o breadcrumb começa na coluna do título. */
+@media (min-width: 64.0625rem) {
+  .admin-userbar.admin-userbar-backoffice.admin-userbar-expanded {
+    padding-left: calc(var(--app-sidebar-width) + var(--app-page-padding));
+  }
+
+  .admin-userbar.admin-userbar-backoffice.admin-userbar-collapsed {
+    padding-left: calc(var(--app-sidebar-collapsed-width) + var(--app-page-padding));
+  }
+}
+
+/* O h1 do DS tem 40px; o título de página usa o tamanho do h2 (32px) e segue sendo h1. */
+.page-header__copy .heading-h1 {
+  font-size: var(--text-size-xl);
+}
+
+/* ---------- Página ---------- */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24);
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+}
+
+.page-header__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.page-description,
+.supporting-text {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-size-small);
+  line-height: 1.5;
+}
+
+.section-label {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-size-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.surface {
+  border: var(--outline-width-hairline) solid var(--color-outline-softest);
+  border-radius: var(--outline-radius-default);
+  background: var(--color-background-default);
+  box-shadow: var(--elevation-low);
+}
+
+.surface--padded {
+  padding: var(--spacing-24);
+}
+
+.surface-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-20);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}
+
+.stack--lg {
+  gap: var(--spacing-24);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+.row--between {
+  justify-content: space-between;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--spacing-20);
+}
+
+.card-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--outline-radius-default);
+}
+
+.card-link .p-card {
+  height: 100%;
+}
+
+.card-link:hover .p-card {
+  border-color: var(--color-outline-primary);
+}
+
+.card-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12);
+}
+
+.card-content__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8);
+  color: var(--color-text-primary);
+}
+
+.form-control {
+  width: 100%;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--spacing-20);
+}
+
+.form-field--full {
+  grid-column: 1 / -1;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field-group__legend {
+  margin-bottom: var(--spacing-4);
+  font-size: var(--text-size-small);
+  font-weight: var(--font-weight-medium);
+}
+
+.option-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-16);
+}
+
+/* ---------- Estados ---------- */
+
+.loading-state,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-12);
+  min-height: 14rem;
+  padding: var(--spacing-32);
+  text-align: center;
+}
+
+.empty-state {
+  border: var(--outline-width-thin) dashed var(--color-outline-default);
+  border-radius: var(--outline-radius-default);
+  color: var(--color-text-secondary);
+}
+
+.empty-state__icon {
+  color: var(--color-text-primary);
+}
+
+.feedback-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12);
+}
+
+/* ---------- Explorador (filtros + resultados) ---------- */
+
+.explorer {
+  display: grid;
+  align-items: start;
+  gap: var(--spacing-24);
+}
+
+.explorer__results {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .explorer {
+    grid-template-columns: var(--app-filters-width) minmax(0, 1fr);
+  }
+
+  .explorer__filters {
+    position: sticky;
+    top: var(--spacing-16);
+  }
+}
+
+.filter-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-panel__header,
+.filter-panel__body,
+.filter-panel__footer {
+  padding: var(--spacing-20);
+}
+
+.filter-panel__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  border-bottom: var(--outline-width-hairline) solid var(--color-outline-softest);
+}
+
+.filter-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-20);
+}
+
+.filter-panel__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  border-top: var(--outline-width-hairline) solid var(--color-outline-softest);
+}
+
+@media (min-width: 1024px) {
+  .filter-panel__body {
+    max-height: calc(100vh - 18rem);
+    overflow-y: auto;
+  }
+}
+
+/*
+ * Filtros avançados: o Accordion do DS desenha cada seção como um cartão (borda, cantos de 16px,
+ * 56px de altura). Dentro do painel de filtros ele vira uma lista compacta: uma caixa de linhas
+ * finas (topo, laterais e base) com divisórias finas entre as seções.
+ */
+.compact-accordion .p-accordion {
+  overflow: hidden;
+  border: var(--outline-width-hairline) solid var(--color-outline-softest);
+  border-radius: var(--outline-radius-default);
+}
+
+.compact-accordion .p-accordion .p-accordion-tab {
+  margin: 0;
+  border: 0;
+  border-bottom: var(--outline-width-hairline) solid var(--color-outline-softest);
+  border-radius: 0;
+  background: transparent;
+}
+
+.compact-accordion .p-accordion .p-accordion-tab:last-child {
+  border-bottom: 0;
+}
+
+.compact-accordion .p-accordion .p-accordion-header .p-accordion-header-link {
+  padding: var(--spacing-12);
+  border-radius: 0;
+  font-size: var(--text-size-small);
+  font-weight: var(--font-weight-medium);
+}
+
+.compact-accordion .p-accordion .p-accordion-tab .p-accordion-content {
+  padding: 0 var(--spacing-12) var(--spacing-16);
+  background: transparent;
+}
+
+.result-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8);
+}
+
+.results-tabs .p-tabview-panels {
+  padding: var(--spacing-16) 0 0;
+  background: transparent;
+}
+
+/* ---------- Tabela ---------- */
+
+.data-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-12);
+}
+
+.data-table-toolbar__search {
+  width: min(100%, 20rem);
+}
+
+.data-surface {
+  overflow-x: auto;
+}
+
+.data-surface .numeric-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Mapa ---------- */
+
+.map-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12);
+  margin: 0;
+}
+
+.map-figure__image-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: var(--outline-width-hairline) solid var(--color-outline-softest);
+  border-radius: var(--outline-radius-default);
+  background: var(--color-background-default);
+  cursor: zoom-in;
+}
+
+.map-figure__image {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  height: auto;
+  margin-inline: auto;
+}
+
+/*
+ * Mapa ampliado: janela quase de tela cheia, ajustada à imagem. A imagem cabe sempre na área
+ * visível (sem rolagem) e usa o máximo de espaço possível: a imagem da API tem ~2300px e, numa
+ * tela comum, precisa ser reduzida para caber inteira.
+ * --app-map-dialog-chrome = margem da máscara + cabeçalho do diálogo + padding do conteúdo.
+ */
+.app-dialog-mask.map-dialog-mask {
+  padding: var(--spacing-8);
+}
+
+.app-dialog.map-dialog {
+  --app-map-dialog-chrome: 5.5rem;
+  width: auto;
+  max-height: calc(100dvh - var(--spacing-16));
+}
+
+.app-dialog.map-dialog .p-dialog-header {
+  padding: var(--spacing-12) var(--spacing-16);
+}
+
+.app-dialog-content.map-dialog__content {
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--spacing-8) var(--spacing-8);
+  overflow: hidden;
+}
+
+.map-figure__image--full {
+  width: auto;
+  max-width: calc(100vw - var(--spacing-32));
+  max-height: calc(100dvh - var(--app-map-dialog-chrome));
+  object-fit: contain;
+}
+
+.palette-preview {
+  display: block;
+  width: 100%;
+  height: var(--spacing-12);
+  border: var(--outline-width-hairline) solid var(--color-outline-softest);
+  border-radius: var(--outline-radius-full);
+}
+
+.palette-preview--inline {
+  width: 3rem;
+  flex-shrink: 0;
+}
+
+.palette-option {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+/* Gradientes que antecipam as paletas do Matplotlib usadas pela API (são dados, não tema). */
+.palette-Blues {
+  background-image: linear-gradient(to right, #f7fbff, #c6dbef, #6baed6, #2171b5, #08306b);
+}
+.palette-Reds {
+  background-image: linear-gradient(to right, #fff5f0, #fcbba1, #fb6a4a, #cb181d, #67000d);
+}
+.palette-Greens {
+  background-image: linear-gradient(to right, #f7fcf5, #c7e9c0, #74c476, #238b45, #00441b);
+}
+.palette-Oranges {
+  background-image: linear-gradient(to right, #fff5eb, #fdd0a2, #fd8d3c, #d94801, #7f2704);
+}
+.palette-Purples {
+  background-image: linear-gradient(to right, #fcfbfd, #dadaeb, #9e9ac8, #6a51a3, #3f007d);
+}
+.palette-YlOrRd {
+  background-image: linear-gradient(to right, #ffffcc, #fed976, #fd8d3c, #e31a1c, #800026);
+}
+.palette-viridis {
+  background-image: linear-gradient(to right, #440154, #3b528b, #21918c, #5ec962, #fde725);
+}
+.palette-plasma {
+  background-image: linear-gradient(to right, #0d0887, #7e03a8, #cc4778, #f89540, #f0f921);
+}
+.palette-coolwarm {
+  background-image: linear-gradient(to right, #3b4cc0, #8db0fe, #dddddd, #f49a7b, #b40426);
+}
+
+/* ---------- Gráficos ---------- */
+
+.chart-frame {
+  width: 100%;
+  min-width: 0;
+}
+
+.chart-frame .recharts-cartesian-axis-tick text {
+  fill: var(--color-text-secondary);
+  font-size: var(--text-size-ultrasmall);
+}
+
+.chart-frame .recharts-cartesian-grid line {
+  stroke: var(--color-outline-softest);
+}
+
+.chart-tooltip {
+  padding: var(--spacing-8) var(--spacing-12);
+  border: var(--outline-width-hairline) solid var(--color-outline-softest);
+  border-radius: var(--outline-radius-default);
+  background: var(--color-background-default);
+  box-shadow: var(--elevation-medium);
+  font-size: var(--text-size-small);
+}
+
+.chart-tooltip__title {
+  margin: 0 0 var(--spacing-4);
+  font-weight: var(--font-weight-medium);
+}
+
+.chart-tooltip__row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+.chart-swatch {
+  width: var(--spacing-8);
+  height: var(--spacing-8);
+  border-radius: var(--outline-radius-small, 2px);
+}
+
+/* ---------- Diálogo ---------- */
+
+.app-dialog-mask {
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--spacing-16);
+}
+
+.app-dialog {
+  width: min(var(--app-dialog-width), 100%);
+  max-width: 100%;
+  max-height: calc(100dvh - var(--spacing-32));
+  margin: 0;
+}
+
+.app-dialog-content {
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* ---------- Diversos ---------- */
+
+.code-box {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  padding: var(--spacing-8) var(--spacing-12);
+  border-radius: var(--outline-radius-default);
+  background: var(--color-background-secondary);
+}
+
+.code-box code {
+  flex: 1;
+  overflow-x: auto;
+  font-size: var(--text-size-ultrasmall);
+  white-space: nowrap;
+}
+
+.details-toggle {
+  color: var(--color-text-secondary);
+  font-size: var(--text-size-small);
+  cursor: pointer;
+}
+
+.standalone-page {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-32);
+}
