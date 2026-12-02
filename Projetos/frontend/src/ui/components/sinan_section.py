@@ -70,7 +70,7 @@ def display_sinan_query_section():
                 key="sinan_global_state"
             ).upper()
 
-        case_filters, filters_description = display_case_filters("sinan")
+        case_filters, filters_description = display_case_filters("sinan", global_state)
 
     st.markdown("---")
 

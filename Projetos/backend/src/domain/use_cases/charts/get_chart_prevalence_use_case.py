@@ -9,7 +9,7 @@ MULTIPLIER = 100_000
 
 class GetChartPrevalenceUseCase:
     """
-    Casos e prevalência no estado para cada valor marcado nos filtros (cor/raça, sexo, faixa etária, escolaridade).
+    Casos e prevalência no estado (ou nos municípios do filtro) para cada valor marcado nos filtros (cor/raça, sexo, faixa etária, escolaridade).
 
     Os casos de cada categoria são contados com todos os filtros aplicados (ex.: marcar Feminino e
     Parda/Preta compara Parda x Preta entre mulheres, e Feminino entre pessoas pardas ou pretas).
@@ -29,6 +29,15 @@ class GetChartPrevalenceUseCase:
         if not population_data:
             print("❌ Falha: Dados de população não encontrados.")
             return None
+        # Com filtro de município, o denominador é a população dos municípios marcados
+        if filters and filters.municipalities:
+            population_data = [
+                item for item in population_data
+                if str(item["code_muni_6digit"]) in {str(code)[:6] for code in filters.municipalities}
+            ]
+            if not population_data:
+                print("❌ Falha: municípios do filtro não encontrados na população do estado.")
+                return None
         population = sum(item["population"] for item in population_data)
 
         cases_data = CASE_SOURCES[source]().execute(

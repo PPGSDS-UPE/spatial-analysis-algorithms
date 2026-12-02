@@ -241,6 +241,16 @@ def fetch_prevalence_geojson(state_abbr: str, year: int, disease_code: str, sour
         return None
 
 @cache_success
+def fetch_municipalities(state_abbr: str) -> Optional[List[Dict[str, str]]]:
+    """ Lista de municípios do estado: [{code, code_6digit, name}], para o filtro de município. """
+    try:
+        response = requests.get(f"{API_URL}/ibge/municipalities/{state_abbr}/list", timeout=30)
+        response.raise_for_status()
+        return response.json().get("municipalities") or None
+    except requests.exceptions.RequestException:
+        return None
+
+@cache_success
 def fetch_prevalence_chart(state_abbr: str, year: int, disease_code: str, source: str = "sinan", filters: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
     """ Requests cases and prevalence for each selected filter value (race, sex, education) from the backend API. """
     base_url = f"{API_URL}/charts/{state_abbr}/{year}/prevalence"

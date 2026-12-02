@@ -16,6 +16,9 @@ from src.ui.components.prevalence_map_section import display_prevalence_map_tab
 # Anos publicados no FTP do e-SUS Notifica (FINAIS: 2023; PRELIM: 2024-2025)
 ESUS_MIN_YEAR = 2023
 ESUS_MAX_YEAR = 2025
+# Por ano de diagnóstico, os arquivos trazem diagnósticos antigos; 2001 é o 1º ano com população estimada (IBGE)
+ESUS_MIN_DIAGNOSIS_YEAR = 2001
+YEAR_BASIS_OPTIONS = {"Notificação": "notificacao", "Diagnóstico": "diagnostico"}
 
 def display_esus_query_section():
 
@@ -63,9 +66,22 @@ def display_esus_query_section():
             disease_code = disease_codes[selected_disease_label]
 
         with col_global_2:
+            year_basis_label = st.radio(
+                "Contar casos pelo ano de",
+                options=list(YEAR_BASIS_OPTIONS.keys()),
+                key="esus_year_basis",
+                horizontal=True,
+                help="Notificação: casos notificados no ano (arquivo anual do e-SUS). "
+                     "Diagnóstico: casos com ano de diagnóstico (ANO_DIAG) igual ao ano escolhido, "
+                     "notificados nesse ano ou depois. É o critério dos boletins epidemiológicos "
+                     "(ex.: boletim de Iguaracy-PE 2026) e permite consultar diagnósticos antigos."
+            )
+            year_basis = YEAR_BASIS_OPTIONS[year_basis_label]
+            by_diagnosis = year_basis == "diagnostico"
             global_year = st.number_input(
                 "Year",
-                min_value=ESUS_MIN_YEAR, max_value=ESUS_MAX_YEAR, value=ESUS_MIN_YEAR,
+                min_value=ESUS_MIN_DIAGNOSIS_YEAR if by_diagnosis else ESUS_MIN_YEAR,
+                max_value=ESUS_MAX_YEAR, value=ESUS_MIN_YEAR,
                 step=1, key="esus_global_year"
             )
 
@@ -77,7 +93,10 @@ def display_esus_query_section():
                 key="esus_global_state"
             ).upper()
 
-        case_filters, filters_description = display_case_filters("esus")
+        case_filters, filters_description = display_case_filters("esus", global_state)
+        if by_diagnosis:
+            case_filters["year_basis"] = year_basis
+            filters_description = " | ".join(filter(None, [filters_description, "por ano de diagnóstico"]))
 
     st.markdown("---")
 

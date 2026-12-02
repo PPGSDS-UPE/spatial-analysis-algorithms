@@ -17,6 +17,9 @@ CLASS_COLORS = [[198, 219, 239], [107, 174, 214], [33, 113, 181], [8, 48, 107]]
 LINE_COLOR = [90, 90, 90]
 NO_DATA_LABEL = "Sem casos"
 
+# Filtros de pessoas (o denominador da taxa não muda com eles); município e ano de diagnóstico não entram
+DEMOGRAPHIC_FILTER_KEYS = ("races", "sexes", "age_groups", "education_levels")
+
 MAP_HEIGHT_PX = 560
 MAP_WIDTH_PX = 900
 
@@ -104,9 +107,10 @@ def _display_interactive_map(data: Dict[str, Any], metric_column: str, metric_la
     metadata = data["metadata"]
     geojson, legend = _prepare_geojson(data["geojson"], metric_column)
 
+    area = "no(s) município(s)" if metadata.get("filters", {}).get("municipalities") else "no estado"
     col_cases, col_rate, col_pop = st.columns(3)
-    col_cases.metric("Casos no estado", _format_number(metadata["total_cases"]))
-    col_rate.metric("Taxa no estado (por 100 mil hab.)", _format_number(metadata["prevalence_per_100000"], 2))
+    col_cases.metric(f"Casos {area}", _format_number(metadata["total_cases"]))
+    col_rate.metric(f"Taxa {area} (por 100 mil hab.)", _format_number(metadata["prevalence_per_100000"], 2))
     col_pop.metric("População", _format_number(metadata["population"]))
 
     layer = pdk.Layer(
@@ -203,7 +207,9 @@ def display_prevalence_map_tab(
             if data:
                 st.success("✅ Map generated successfully! Passe o mouse sobre um município para ver os detalhes.")
                 _display_interactive_map(data, metric_column_name, metric_label_map)
-                st.caption(caption + ". Com filtros, a taxa usa a população total do município.")
+                demographic_filters = any(case_filters.get(key) for key in DEMOGRAPHIC_FILTER_KEYS)
+                st.caption(caption + (". Com filtros, a taxa usa a população total do município."
+                                      if demographic_filters else "."))
             else:
                 st.error(f"Failed to generate map for {disease_label}.")
 

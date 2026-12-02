@@ -42,8 +42,13 @@ class GetMapPrevalenceGeoJsonUseCase:
         gdf["code_muni"] = gdf["code_muni"].astype(int)
         gdf["prevalence_per_100000"] = gdf["prevalence_per_100000"].round(2)
 
-        total_cases = int(gdf["total_cases"].sum())
-        total_population = int(gdf["population"].sum())
+        # Com filtro de município, o total e a taxa geral consideram só os municípios marcados
+        names = {str(code)[:6]: name for code, name in zip(gdf["code_muni"], gdf["name_muni"])}
+        totals_gdf = gdf
+        if filters and filters.municipalities:
+            totals_gdf = gdf[gdf["code_muni"].astype(str).str[:6].isin({str(c)[:6] for c in filters.municipalities})]
+        total_cases = int(totals_gdf["total_cases"].sum())
+        total_population = int(totals_gdf["population"].sum())
 
         return {
             "metadata": {
@@ -51,8 +56,8 @@ class GetMapPrevalenceGeoJsonUseCase:
                 "year": year,
                 "disease_code": disease_code,
                 "source": source,
-                "filters": filters.to_dict() if filters and not filters.is_empty() else {},
-                "filters_description": filters.describe() if filters else "",
+                "filters": filters.to_dict() if filters else {},
+                "filters_description": filters.describe(names) if filters else "",
                 "total_cases": total_cases,
                 "population": total_population,
                 "prevalence_per_100000": round(total_cases / total_population * 100_000, 2) if total_population else 0.0,

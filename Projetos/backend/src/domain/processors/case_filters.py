@@ -5,6 +5,8 @@ Os dois sistemas codificam os campos de forma diferente:
 - SINAN (via pysus): CS_RACA '1'..'5'/'9', CS_SEXO 'M'/'F'/'I', CS_ESCOL_N '00'..'10'
 - e-SUS Notifica:    CS_RACA 'Parda', 'Branca'..., CS_SEXO 'Masculino'/'Feminino',
                      CS_ESCOL_N 'EF Incompleto', 'EM Completo'...
+                     (os arquivos do FTP trazem códigos numéricos próprios, diferentes dos do SINAN;
+                     o use case do e-SUS os converte nesses rótulos ao ler o arquivo)
 A escolaridade do e-SUS é menos detalhada; os códigos do SINAN são agrupados nas mesmas categorias.
 Ambos usam NU_IDADE_N no formato do SINAN: 1º dígito = unidade (1 hora, 2 dia, 3 mês, 4 ano),
 demais dígitos = valor. Ex.: '4056' = 56 anos.
@@ -68,22 +70,48 @@ def normalize_text(value: Any) -> str:
     return "".join(ch for ch in text if not unicodedata.combining(ch))
 
 
+# Base do ano da consulta: ano da notificação (padrão) ou ano do diagnóstico (só o e-SUS tem ANO_DIAG)
+YEAR_BASIS_NOTIFICATION = "notificacao"
+YEAR_BASIS_DIAGNOSIS = "diagnostico"
+
+# Colunas com o código IBGE do município de residência, em ordem de preferência.
+# No e-SUS, ID_MN_RESI traz o NOME do município; o código fica em CD_MN_RESI.
+MUNICIPALITY_COLUMNS = ["CD_MN_RESI", "ID_MN_RESI", "ID_MUNICIP", "ID_MN_NOT"]
+
+
+def municipality_column(df: pd.DataFrame) -> Optional[str]:
+    return next((col for col in MUNICIPALITY_COLUMNS if col in df.columns), None)
+
+
 @dataclass
 class CaseFilters:
     races: Optional[List[str]] = None
     sexes: Optional[List[str]] = None
     age_groups: Optional[List[str]] = None
     education_levels: Optional[List[str]] = None
+    # Códigos IBGE de 6 dígitos do município de residência (união dos marcados)
+    municipalities: Optional[List[str]] = None
+    # Não é um filtro: define se o ano da consulta é o da notificação ou o do diagnóstico
+    year_basis: str = YEAR_BASIS_NOTIFICATION
 
     def is_empty(self) -> bool:
-        return not (self.races or self.sexes or self.age_groups or self.education_levels)
+        return not (self.races or self.sexes or self.age_groups or self.education_levels or self.municipalities)
+
+    def by_diagnosis_year(self) -> bool:
+        return self.year_basis == YEAR_BASIS_DIAGNOSIS
 
     def to_dict(self) -> Dict[str, Any]:
-        return {key: value for key, value in asdict(self).items() if value not in (None, [])}
+        result = {key: value for key, value in asdict(self).items() if value not in (None, [])}
+        if not self.by_diagnosis_year():
+            result.pop("year_basis", None)
+        return result
 
-    def describe(self) -> str:
+    def describe(self, municipality_names: Optional[Dict[str, str]] = None) -> str:
         """Descrição curta para títulos de mapas. Ex.: 'Parda, Preta | Feminino | 30-39 anos, 40-49 anos'."""
         parts = []
+        if self.municipalities:
+            names = municipality_names or {}
+            parts.append(", ".join(names.get(code, f"Município {code}") for code in self.municipalities))
         if self.races:
             parts.append(", ".join(RACE_LABELS.get(r, r) for r in self.races))
         if self.sexes:
@@ -92,6 +120,8 @@ class CaseFilters:
             parts.append(", ".join(AGE_GROUP_LABELS.get(g, g) for g in self.age_groups))
         if self.education_levels:
             parts.append(", ".join(EDUCATION_LABELS.get(e, e) for e in self.education_levels))
+        if self.by_diagnosis_year():
+            parts.append("por ano de diagnóstico")
         return " | ".join(parts)
 
 
@@ -137,6 +167,11 @@ def apply_case_filters(df: pd.DataFrame, filters: Optional[CaseFilters]) -> pd.D
         return df
 
     mask = pd.Series(True, index=df.index)
+
+    muni_col = municipality_column(df)
+    if filters.municipalities and muni_col:
+        codes = df[muni_col].astype(str).str.split(".").str[0].str[:6]
+        mask &= codes.isin([str(code)[:6] for code in filters.municipalities])
 
     if filters.races and "CS_RACA" in df.columns:
         mask &= _normalized_race(df["CS_RACA"]).isin(filters.races)

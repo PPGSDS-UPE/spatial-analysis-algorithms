@@ -107,12 +107,15 @@ class GetMapPrevalenceUseCase:
         }
         
         details = metric_details.get(metric_column)
-        if details and filters and not filters.is_empty():
-            # Com filtros, o denominador continua sendo a população total do município
+        if details and filters and (not filters.is_empty() or filters.by_diagnosis_year()):
+            names = {str(code)[:6]: name for code, name in zip(merged_gdf["code_muni"], merged_gdf["name_muni"])}
             details = {
-                "title": f"{details['title']}\n{filters.describe()}",
-                "label": details["label"] + (" (pop. total)" if metric_column != "total_cases" else "")
+                "title": f"{details['title']}\n{filters.describe(names)}",
+                "label": details["label"]
             }
+            if not filters.is_empty() and metric_column != "total_cases":
+                # Com filtros, o denominador continua sendo a população total do município
+                details["label"] += " (pop. total)"
         if not details:
             print(f"❌ Métrica '{metric_column}' inválida para este mapa.")
             print(f"   Métricas disponíveis: {list(metric_details.keys())}")

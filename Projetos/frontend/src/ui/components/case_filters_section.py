@@ -1,17 +1,31 @@
 import streamlit as st
 from typing import Dict, Any, List, Tuple
 
+from src.services.api_services import fetch_municipalities
 from src.ui.constants import RACE_OPTIONS, SEX_OPTIONS, AGE_GROUP_OPTIONS, EDUCATION_OPTIONS
 
 
-def display_case_filters(key_prefix: str) -> Tuple[Dict[str, Any], str]:
+def display_case_filters(key_prefix: str, state_abbr: str = "") -> Tuple[Dict[str, Any], str]:
     """
-    Renderiza os filtros de casos (cor/raça, sexo, faixa etária e escolaridade).
+    Renderiza os filtros de casos (município, cor/raça, sexo, faixa etária e escolaridade).
 
     Retorna (params, descricao): 'params' contém apenas os filtros ativos, no formato
     esperado pela API; 'descricao' é um resumo legível para legendas.
     """
-    with st.expander("🔎 Filtros de casos (cor/raça, sexo, idade, escolaridade)"):
+    with st.expander("🔎 Filtros de casos (município, cor/raça, sexo, idade, escolaridade)"):
+        municipalities = fetch_municipalities(state_abbr) if state_abbr and len(state_abbr) == 2 else None
+        municipality_options = {m["name"]: m["code_6digit"] for m in municipalities} if municipalities else {}
+        selected_municipalities = st.multiselect(
+            "Município de residência",
+            options=list(municipality_options.keys()),
+            # Opções mudam com o estado: a chave inclui a UF para não reaproveitar seleções de outro estado
+            key=f"{key_prefix}_filter_municipalities_{state_abbr}",
+            disabled=not municipality_options,
+            help="Vazio = todos os municípios do estado. Com municípios marcados, a tabela e o mapa mostram "
+                 "só esses municípios, e o gráfico usa a população deles como denominador."
+        )
+        if state_abbr and not municipality_options:
+            st.caption("⚠️ Não foi possível carregar a lista de municípios desse estado.")
         col_race, col_sex = st.columns(2)
 
         with col_race:
@@ -53,6 +67,10 @@ def display_case_filters(key_prefix: str) -> Tuple[Dict[str, Any], str]:
 
     params: Dict[str, Any] = {}
     description_parts: List[str] = []
+
+    if selected_municipalities:
+        params["municipalities"] = [municipality_options[name] for name in selected_municipalities]
+        description_parts.append(", ".join(selected_municipalities))
 
     if selected_races:
         params["races"] = [RACE_OPTIONS[label] for label in selected_races]

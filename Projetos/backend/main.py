@@ -42,6 +42,9 @@ from src.infrastructure.controllers.maps.routes import get_map_state_layers_rout
 # Módulo de Gráficos
 from src.infrastructure.controllers.charts.routes import charts_router
 
+# Lista de municípios (filtro de município)
+from src.infrastructure.controllers.ibge.municipalities.list_routes import municipality_list_router
+
 # --- 2. INSTÂNCIA PRINCIPAL DA API ---
 app = FastAPI(
     title="API de Dados Abertos e Geografia",
@@ -94,6 +97,9 @@ app.include_router(
 
 # Módulo de Gráficos
 app.include_router(charts_router, prefix="/charts")
+
+# Lista de municípios por estado
+app.include_router(municipality_list_router, prefix="/ibge/municipalities")
 
 
 # --- 5. COMANDO PARA RODAR (NO TERMINAL) ---

@@ -89,5 +89,6 @@ def display_prevalence_charts(chart_data: Optional[Dict[str, Any]], metric_label
     if caption:
         st.caption(caption)
     if metric_column != "total_cases":
-        st.caption(f"Denominador: população total do estado ({chart_data.get('population', 0):,} hab.), "
-                   "como no mapa. Os demais filtros marcados restringem os casos de cada grupo.")
+        st.caption(f"Denominador: população total da área consultada — estado ou municípios do filtro "
+                   f"({chart_data.get('population', 0):,} hab.), como no mapa. "
+                   "Os demais filtros marcados restringem os casos de cada grupo.")
