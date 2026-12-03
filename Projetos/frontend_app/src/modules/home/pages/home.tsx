@@ -8,12 +8,10 @@ import { NAVIGATION, UNDER_CONSTRUCTION_LABEL } from '@/components/layout/naviga
 import { getErrorMessage } from '@/lib/api/errors';
 import { usePysusSystems } from '../hooks/usePysusSystems';
 
+/** Sistemas da API usados pela plataforma (foco na doença de Chagas). */
 const SYSTEM_ROUTES: Record<string, string> = {
-  SINAN: '/sinan',
   ESUS: '/esus',
-  SIM: '/sim',
-  SINASC: '/sinasc',
-  CNES: '/cnes',
+  SINAN: '/sinan',
 };
 
 export default function HomePage() {
@@ -23,8 +21,8 @@ export default function HomePage() {
   return (
     <section className="page" aria-label="Início">
       <PageHeader
-        title="Explorador de Dados Espaciais"
-        description="Consulte dados abertos de saúde (DATASUS) e do IBGE, visualize em tabelas e gráficos e gere mapas por estado e município."
+        title="Explorador de Dados Espaciais · Doença de Chagas"
+        description="Consulte os casos de doença de Chagas no e-SUS Notifica (forma crônica) e no SINAN (forma aguda), visualize em tabelas e gráficos e gere mapas de prevalência por estado e município."
       />
 
       {sections.map((section) => (
@@ -54,7 +52,7 @@ export default function HomePage() {
       ))}
 
       <section className="stack" aria-label="Sistemas disponíveis na API">
-        <p className="section-label">Sistemas DATASUS disponíveis na API</p>
+        <p className="section-label">Sistemas DATASUS usados</p>
         {systems.isPending && (
           <Typography variant="p" size="sm" className="supporting-text">
             Carregando sistemas...
@@ -68,17 +66,19 @@ export default function HomePage() {
         )}
         {systems.data && (
           <div className="row">
-            {systems.data.map((system) => {
-              const href = SYSTEM_ROUTES[system.code];
-              const text = `${system.code} · ${system.name}`;
-              return href ? (
-                <TextLink key={system.code} href={href}>
-                  {text}
-                </TextLink>
-              ) : (
-                <Tag key={system.code} severity="secondary" value={text} />
-              );
-            })}
+            {systems.data
+              .filter((system) => SYSTEM_ROUTES[system.code])
+              .map((system) => {
+                const href = SYSTEM_ROUTES[system.code];
+                const text = `${system.code} · ${system.name}`;
+                return href ? (
+                  <TextLink key={system.code} href={href}>
+                    {text}
+                  </TextLink>
+                ) : (
+                  <Tag key={system.code} severity="secondary" value={text} />
+                );
+              })}
           </div>
         )}
       </section>

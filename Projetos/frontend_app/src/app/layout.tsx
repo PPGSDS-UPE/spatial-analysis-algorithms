@@ -9,7 +9,7 @@ const APP_NAME = process.env.APP_NAME ?? 'Explorador de Dados Espaciais';
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description:
-    'Consulta e mapeamento de dados abertos de saúde (DATASUS) e do IBGE (SIDRA) por município e estado.',
+    'Consulta e mapeamento dos casos de doença de Chagas (e-SUS Notifica e SINAN) por município e estado.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -6,16 +6,11 @@ Substitui o antigo frontend em Streamlit, mantendo as mesmas consultas e regras 
 
 ## Funcionalidades
 
-| Tela                  | O que faz                                                                                                                                                                                         |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Início**            | Visão geral das fontes e sistemas disponíveis na API.                                                                                                                                             |
-| **SINAN**             | Agravos de notificação: tabela por município, gráficos (ranking e comparação entre grupos) e mapa de prevalência interativo ou PNG, com filtros por município de residência e perfil do paciente. |
-| **e-SUS Notifica**    | Doença de Chagas crônica: mesmos recursos do SINAN, contando os casos por ano de notificação ou de diagnóstico (critério dos boletins epidemiológicos).                                           |
-| **SIM**               | Mortalidade: tabela por município e mapa de óbitos/taxa.                                                                                                                                          |
-| **SINASC**            | Nascidos vivos: tabela por município (sexo, idade da mãe) e mapa de natalidade.                                                                                                                   |
-| **SIDRA**             | Consulta qualquer tabela do IBGE, com links para a fonte oficial.                                                                                                                                 |
-| **Camadas regionais** | Mapa de municípios e regiões imediatas/intermediárias de um estado.                                                                                                                               |
-| **CNES**              | Em breve.                                                                                                                                                                                         |
+| Tela               | O que faz                                                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Início**         | Visão geral das fontes e sistemas disponíveis na API.                                                                                                                                             |
+| **SINAN**          | Agravos de notificação: tabela por município, gráficos (ranking e comparação entre grupos) e mapa de prevalência interativo ou PNG, com filtros por município de residência e perfil do paciente. |
+| **e-SUS Notifica** | Doença de Chagas crônica: mesmos recursos do SINAN, contando os casos por ano de notificação ou de diagnóstico (critério dos boletins epidemiológicos).                                           |
 
 Em todas as telas: filtros na URL (links compartilháveis), tabela com busca, ordenação e **exportação CSV**, mapas com **download PNG** e visualização ampliada e layout para celular, no visual do Design System do Governo de Pernambuco.
 
@@ -25,7 +20,7 @@ Esta pasta é um `git subtree` do repositório [spatial-analysis-algorithms-app]
 
 - SINAN e e-SUS usam os filtros de casos da API como parâmetros de query (`municipalities`, `races`, `sexes`, `age_groups`, `education_levels`, `year_basis`), definidos em `src/lib/cases` e `src/components/cases`.
 - Mapas: `/maps/{UF}/{ano}/prevalence` (PNG) e `/prevalence-geojson` (mapa interativo em SVG). Gráficos de grupos: `/charts/{UF}/{ano}/prevalence`.
-- A API ainda não tem as rotas de incidência com filtros de data nem a de mortalidade (`/maps/{UF}/{ano}/mortality`, usada pela tela SIM, que segue "em construção").
+- A plataforma é focada na doença de Chagas: o menu e as rotas mostram só **e-SUS Notifica** (forma crônica, agravo DCCR) e **SINAN** (forma aguda, agravo CHAG já marcado). As rotas de SIM, SINASC, CNES, SIDRA e Camadas regionais foram removidas de `src/app/(explorer)`; os módulos continuam em `src/modules` para facilitar o `git subtree pull` (para reativar uma tela, recrie a rota fina e o item em `navigation.ts`).
 
 Para trazer atualizações do repositório original (na raiz do repositório):
 

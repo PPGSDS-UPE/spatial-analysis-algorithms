@@ -27,11 +27,11 @@ import {
 import { DEFAULT_UF, getUfName } from '@/lib/constants/geo';
 import type { PrevalenceParams } from '@/types/cases';
 import { SinanFilters } from '../components/SinanFilters';
-import { SINAN_DEFAULT_YEARS } from '../constants';
+import { SINAN_DEFAULT_DISEASE, SINAN_DEFAULT_YEARS } from '../constants';
 import { useSinanData, useSinanVariables } from '../hooks/useSinan';
 
 const searchParams = {
-  agravo: parseAsString,
+  agravo: parseAsString.withDefault(SINAN_DEFAULT_DISEASE),
   anos: parseAsArrayOf(parseAsInteger).withDefault(SINAN_DEFAULT_YEARS),
   uf: parseAsString.withDefault(DEFAULT_UF),
   aba: parseAsStringLiteral(RESULT_TABS).withDefault('tabela'),
@@ -62,7 +62,7 @@ function SinanExplorer() {
   );
 
   const diseases = variables.data?.variables;
-  const disease = query.agravo ?? '';
+  const disease = query.agravo;
   const diseaseName = (code?: string) =>
     diseases?.find((item) => item.code === code)?.name ?? code ?? '';
 
@@ -200,7 +200,7 @@ export default function SinanPage() {
   return (
     <section className="page" aria-label="SINAN">
       <PageHeader
-        title="SINAN · Agravos de notificação"
+        title="SINAN · Doença de Chagas aguda"
         description="Casos notificados e prevalência por município, com filtros por município de residência e perfil do paciente."
       />
       <Suspense>
