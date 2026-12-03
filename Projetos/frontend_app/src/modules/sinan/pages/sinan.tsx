@@ -27,11 +27,10 @@ import {
 import { DEFAULT_UF, getUfName } from '@/lib/constants/geo';
 import type { PrevalenceParams } from '@/types/cases';
 import { SinanFilters } from '../components/SinanFilters';
-import { SINAN_DEFAULT_DISEASE, SINAN_DEFAULT_YEARS } from '../constants';
+import { SINAN_DISEASE, SINAN_DEFAULT_YEARS } from '../constants';
 import { useSinanData, useSinanVariables } from '../hooks/useSinan';
 
 const searchParams = {
-  agravo: parseAsString.withDefault(SINAN_DEFAULT_DISEASE),
   anos: parseAsArrayOf(parseAsInteger).withDefault(SINAN_DEFAULT_YEARS),
   uf: parseAsString.withDefault(DEFAULT_UF),
   aba: parseAsStringLiteral(RESULT_TABS).withDefault('tabela'),
@@ -62,7 +61,7 @@ function SinanExplorer() {
   );
 
   const diseases = variables.data?.variables;
-  const disease = query.agravo;
+  const disease = SINAN_DISEASE;
   const diseaseName = (code?: string) =>
     diseases?.find((item) => item.code === code)?.name ?? code ?? '';
 
@@ -82,19 +81,17 @@ function SinanExplorer() {
   }
 
   const singleYear = query.anos.length === 1 ? query.anos[0] : null;
-  const prevalenceRequest: PrevalenceParams | null =
-    disease && singleYear
-      ? {
-          state: query.uf,
-          year: singleYear,
-          disease_code: disease,
-          source: 'sinan',
-          ...filterParams,
-        }
-      : null;
-  const prevalenceDisabledReason = !disease
-    ? 'Escolha o agravo nos filtros.'
-    : 'Escolha um único ano nos filtros (mapa e gráficos de grupos usam um ano por vez).';
+  const prevalenceRequest: PrevalenceParams | null = singleYear
+    ? {
+        state: query.uf,
+        year: singleYear,
+        disease_code: disease,
+        source: 'sinan',
+        ...filterParams,
+      }
+    : null;
+  const prevalenceDisabledReason =
+    'Escolha um único ano nos filtros (mapa e gráficos de grupos usam um ano por vez).';
   const prevalenceCaption = (metricLabel?: string) =>
     [
       `${diseaseName(disease)}${metricLabel ? ` (${metricLabel})` : ''} — ${getUfName(query.uf)}/${singleYear ?? ''}`,
@@ -111,7 +108,6 @@ function SinanExplorer() {
           diseasesLoading={variables.isPending}
           diseasesError={variables.error}
           disease={disease}
-          onDiseaseChange={(agravo) => void setQuery({ agravo })}
           years={query.anos}
           onYearsChange={(anos) => void setQuery({ anos })}
           uf={query.uf}
@@ -136,7 +132,7 @@ function SinanExplorer() {
             onRetry={data.retry}
             idleIcon="table_rows"
             idleTitle="Pronto para consultar"
-            idleDescription="Escolha o agravo, os anos e o estado nos filtros. Os filtros de casos são opcionais."
+            idleDescription="Escolha os anos e o estado nos filtros. Os filtros de casos são opcionais."
             loadingTitle="Consultando o SINAN..."
             loadingDescription="O primeiro acesso a um agravo/ano baixa os arquivos do DATASUS e pode levar alguns minutos."
           >

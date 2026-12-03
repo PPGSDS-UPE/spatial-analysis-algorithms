@@ -16,7 +16,6 @@ type SinanFiltersProps = {
   diseasesLoading: boolean;
   diseasesError: unknown;
   disease: string;
-  onDiseaseChange: (value: string) => void;
   years: number[];
   onYearsChange: (value: number[]) => void;
   uf: string;
@@ -33,7 +32,6 @@ export function SinanFilters({
   diseasesLoading,
   diseasesError,
   disease,
-  onDiseaseChange,
   years,
   onYearsChange,
   uf,
@@ -61,29 +59,32 @@ export function SinanFilters({
           />
           {!canSubmit && (
             <Typography variant="p" size="sm" className="supporting-text" textAlign="center">
-              Escolha o agravo e pelo menos um ano.
+              Escolha pelo menos um ano.
             </Typography>
           )}
         </>
       }
     >
+      {/* Plataforma focada na doença de Chagas: o agravo do SINAN é fixo (CHAG). */}
       <Combobox
         id="sinan-disease"
         label="Agravo / doença"
         loading={diseasesLoading}
-        options={(diseases ?? []).map((item) => ({
-          value: item.code,
-          label: item.name,
-          hint: item.code,
-        }))}
+        options={[
+          {
+            value: disease,
+            label:
+              diseases?.find((item) => item.code === disease)?.name ?? 'Doença de Chagas Aguda',
+            hint: disease,
+          },
+        ]}
         value={disease}
-        onChange={onDiseaseChange}
-        placeholder="Escolha o agravo"
-        filterPlaceholder="Ex.: dengue, DENG..."
+        onChange={() => undefined}
+        disabled
         supportText={
           diseasesError
-            ? getErrorMessage(diseasesError, 'Não foi possível carregar os agravos.')
-            : undefined
+            ? getErrorMessage(diseasesError, 'Não foi possível carregar o nome do agravo.')
+            : 'Fixo: a plataforma é focada na doença de Chagas.'
         }
       />
 
