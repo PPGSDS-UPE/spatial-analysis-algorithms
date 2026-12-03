@@ -20,7 +20,7 @@ Esta pasta é um `git subtree` do repositório [spatial-analysis-algorithms-app]
 
 - SINAN e e-SUS usam os filtros de casos da API como parâmetros de query (`municipalities`, `races`, `sexes`, `age_groups`, `education_levels`, `year_basis`), definidos em `src/lib/cases` e `src/components/cases`.
 - Mapas: `/maps/{UF}/{ano}/prevalence` (PNG) e `/prevalence-geojson` (mapa interativo em SVG). Gráficos de grupos: `/charts/{UF}/{ano}/prevalence`.
-- A plataforma é focada na doença de Chagas: o menu e as rotas mostram só **e-SUS Notifica** (forma crônica, agravo DCCR) e **SINAN** (forma aguda, agravo fixo em CHAG). As rotas de SIM, SINASC, CNES, SIDRA e Camadas regionais foram removidas de `src/app/(explorer)`; os módulos continuam em `src/modules` para facilitar o `git subtree pull` (para reativar uma tela, recrie a rota fina e o item em `navigation.ts`).
+- A plataforma é focada na doença de Chagas: o menu e as rotas mostram só **e-SUS Notifica** (forma crônica, agravo DCCR) e **SINAN** (forma aguda: a caixa de agravo lista só CHAG, já marcado, como o DCCR no e-SUS). As rotas de SIM, SINASC, CNES, SIDRA e Camadas regionais foram removidas de `src/app/(explorer)`; os módulos continuam em `src/modules` para facilitar o `git subtree pull` (para reativar uma tela, recrie a rota fina e o item em `navigation.ts`).
 
 Para trazer atualizações do repositório original (na raiz do repositório):
 

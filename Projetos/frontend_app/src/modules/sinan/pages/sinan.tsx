@@ -27,10 +27,11 @@ import {
 import { DEFAULT_UF, getUfName } from '@/lib/constants/geo';
 import type { PrevalenceParams } from '@/types/cases';
 import { SinanFilters } from '../components/SinanFilters';
-import { SINAN_DISEASE, SINAN_DEFAULT_YEARS } from '../constants';
+import { SINAN_DEFAULT_DISEASE, SINAN_DEFAULT_YEARS, SINAN_DISEASES } from '../constants';
 import { useSinanData, useSinanVariables } from '../hooks/useSinan';
 
 const searchParams = {
+  agravo: parseAsString.withDefault(SINAN_DEFAULT_DISEASE),
   anos: parseAsArrayOf(parseAsInteger).withDefault(SINAN_DEFAULT_YEARS),
   uf: parseAsString.withDefault(DEFAULT_UF),
   aba: parseAsStringLiteral(RESULT_TABS).withDefault('tabela'),
@@ -60,8 +61,12 @@ function SinanExplorer() {
     [data.data, geoName]
   );
 
-  const diseases = variables.data?.variables;
-  const disease = SINAN_DISEASE;
+  // Como no e-SUS: a caixa de seleção lista só os agravos da doença de Chagas, já com o padrão marcado.
+  const diseases = useMemo(
+    () => variables.data?.variables.filter((item) => SINAN_DISEASES.includes(item.code)),
+    [variables.data]
+  );
+  const disease = SINAN_DISEASES.includes(query.agravo) ? query.agravo : SINAN_DEFAULT_DISEASE;
   const diseaseName = (code?: string) =>
     diseases?.find((item) => item.code === code)?.name ?? code ?? '';
 
@@ -108,6 +113,7 @@ function SinanExplorer() {
           diseasesLoading={variables.isPending}
           diseasesError={variables.error}
           disease={disease}
+          onDiseaseChange={(agravo) => void setQuery({ agravo })}
           years={query.anos}
           onYearsChange={(anos) => void setQuery({ anos })}
           uf={query.uf}
